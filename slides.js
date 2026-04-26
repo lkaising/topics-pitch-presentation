@@ -1,4 +1,7 @@
 const pptxgen = require("pptxgenjs");
+const fs = require("fs");
+const path = require("path");
+const sharp = require("sharp");
 
 const pptx = new pptxgen();
 pptx.layout = "LAYOUT_WIDE";
@@ -256,89 +259,189 @@ function addSpeakerNotes(slide, text) {
   slide.addNotes(text);
 }
 
+// ---------- Icon helper (lucide-static → sharp → PNG data URI) ----------
+const LUCIDE_DIR = path.join(__dirname, "node_modules", "lucide-static", "icons");
+
+async function renderIconDataUri(name, hexColor, sizePx = 96) {
+  const filePath = path.join(LUCIDE_DIR, `${name}.svg`);
+  let svg = fs.readFileSync(filePath, "utf8");
+  // lucide-static SVGs use stroke="currentColor"; recolor by replacing it.
+  svg = svg.replace(/currentColor/g, hexColor);
+  const pngBuffer = await sharp(Buffer.from(svg))
+    .resize(sizePx, sizePx)
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${pngBuffer.toString("base64")}`;
+}
+
+function addIcon(slide, { x, y, size = 0.28, dataUri }) {
+  slide.addImage({ data: dataUri, x, y, w: size, h: size });
+}
+
 // =============================================================
-// SLIDE 1 — Executive Overview (DARK)
+// SLIDE 1 — Executive Overview (LIGHT)
 // =============================================================
-function buildSlide1_Executive() {
+// Path the build will look for if a real concept-rendering image is supplied.
+// Drop a PNG/JPG at this path (any of the listed extensions) and it will be
+// embedded automatically. No other slides.js changes required.
+const CONCEPT_IMAGE_CANDIDATES = [
+  "assets/concept-rendering.png",
+  "assets/concept-rendering.jpg",
+  "assets/concept-rendering.jpeg",
+  "assets/concept-rendering.webp",
+  "concept-rendering.png",
+  "concept-rendering.jpg",
+];
+
+function findConceptImage() {
+  for (const rel of CONCEPT_IMAGE_CANDIDATES) {
+    const abs = path.join(__dirname, rel);
+    if (fs.existsSync(abs)) return abs;
+  }
+  return null;
+}
+
+function buildSlide1_Executive(icons) {
   const slide = pptx.addSlide();
-  slide.background = { color: COLORS.bgDark };
+  slide.background = { color: COLORS.bgLight };
 
   addPageFurniture(slide, {
     sectionLabel: "Executive Overview",
     n: 1,
-    dark: true,
+    dark: false,
   });
 
-  // Headline
-  slide.addText("Securing the airway is measured in seconds, not minutes.", {
-    x: DIMS.marginX, y: 1.35,
-    w: DIMS.slideW - 2 * DIMS.marginX, h: 1.5,
-    fontFace: FONTS.head,
-    fontSize: 36,
-    bold: true,
-    color: COLORS.textOnDark,
-    align: "left",
-    valign: "top",
-  });
+  // ----- Two-column geometry -----
+  const leftX = DIMS.marginX;            // 0.6
+  const leftW = 6.6;
+  const colGutter = 0.4;
+  const rightX = leftX + leftW + colGutter;                 // 7.6
+  const rightW = DIMS.slideW - rightX - DIMS.marginX;       // ~5.13
 
-  // Sub-thesis
+  // ----- LEFT COLUMN -----
+
+  // (1) Scale / relevance eyebrow — Step 8 idea unit #2
   slide.addText(
-    "Concept-stage, pre-clinical, clinician-supervised robotic intubation.",
+    "~15M U.S. INTUBATIONS / YEAR  ·  OR  ·  ICU  ·  ED  ·  PREHOSPITAL",
     {
-      x: DIMS.marginX, y: 2.85,
-      w: DIMS.slideW - 2 * DIMS.marginX, h: 0.6,
+      x: leftX, y: 0.95,
+      w: leftW, h: 0.3,
       fontFace: FONTS.body,
-      fontSize: 20,
-      color: COLORS.textOnDarkMuted,
-      align: "left",
-      italic: true,
-    }
-  );
-
-  // Concept-architecture row — three labeled rectangles
-  const archY = 3.95;
-  const archH = 1.85;
-  const gutter = 0.35;
-  const archW = (DIMS.slideW - 2 * DIMS.marginX - 2 * gutter) / 3;
-  const blocks = [
-    {
-      label: "CONCEPT RENDERING PLACEHOLDER",
-      sublabel: "Flexible robotic manipulator",
-    },
-    {
-      label: "CONCEPT RENDERING PLACEHOLDER",
-      sublabel: "ML-based perception (landmark detection)",
-    },
-    {
-      label: "CONCEPT RENDERING PLACEHOLDER",
-      sublabel: "Closed-loop control · clinician-supervised",
-    },
-  ];
-  blocks.forEach((b, i) => {
-    addLabeledPlaceholder(slide, {
-      x: DIMS.marginX + i * (archW + gutter),
-      y: archY,
-      w: archW,
-      h: archH,
-      label: b.label,
-      sublabel: b.sublabel,
-      dark: true,
-    });
-  });
-
-  // Bottom orientation line
-  slide.addText(
-    "~15M U.S. intubations / year   ·   OR   ·   ICU   ·   ED   ·   Prehospital",
-    {
-      x: DIMS.marginX, y: 6.15,
-      w: DIMS.slideW - 2 * DIMS.marginX, h: 0.4,
-      fontFace: FONTS.body,
-      fontSize: 13,
-      color: COLORS.textOnDarkMuted,
+      fontSize: 10,
+      bold: true,
+      color: COLORS.accent,
       align: "left",
       charSpacing: 2,
     }
   );
+
+  // (2) Headline / hook — Step 8 idea unit #1
+  slide.addText("Securing the airway is measured in seconds, not minutes.", {
+    x: leftX, y: 1.35,
+    w: leftW, h: 1.85,
+    fontFace: FONTS.head,
+    fontSize: 32,
+    bold: true,
+    color: COLORS.textDark,
+    align: "left",
+    valign: "top",
+  });
+
+  // (3) Bounded venture sub-thesis — Step 8 idea unit #3
+  slide.addText(
+    "A concept-stage, pre-clinical, clinician-supervised robotic intubation system.",
+    {
+      x: leftX, y: 3.25,
+      w: leftW, h: 0.85,
+      fontFace: FONTS.body,
+      fontSize: 16,
+      italic: true,
+      color: COLORS.accent,
+      align: "left",
+      valign: "top",
+    }
+  );
+
+  // (4) Distinctive solution thesis — Step 8 idea unit #4
+  slide.addText(
+    "Designed to address the execution layer of tube placement by combining a flexible robotic manipulator, real-time perception, and closed-loop control — with the clinician in supervisory control throughout.",
+    {
+      x: leftX, y: 4.2,
+      w: leftW, h: 1.25,
+      fontFace: FONTS.body,
+      fontSize: 13,
+      color: COLORS.textDark,
+      align: "left",
+      valign: "top",
+    }
+  );
+
+  // (5) Architecture chips — reinforce idea unit #4 with selective icons
+  const chipY = 5.65;
+  const chipH = 0.5;
+  const chipGutter = 0.18;
+  const chipW = (leftW - 2 * chipGutter) / 3;
+  const chips = [
+    { iconKey: "wrench", label: "Robotic manipulator" },
+    { iconKey: "eye", label: "Real-time perception" },
+    { iconKey: "gitMerge", label: "Closed-loop control" },
+  ];
+  chips.forEach((c, i) => {
+    const cx = leftX + i * (chipW + chipGutter);
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: cx, y: chipY, w: chipW, h: chipH,
+      rectRadius: 0.08,
+      fill: { color: COLORS.cardBg },
+      line: { color: COLORS.cardLine, width: 0.75 },
+    });
+    addIcon(slide, {
+      x: cx + 0.18,
+      y: chipY + (chipH - 0.28) / 2,
+      size: 0.28,
+      dataUri: icons[c.iconKey],
+    });
+    slide.addText(c.label, {
+      x: cx + 0.55,
+      y: chipY,
+      w: chipW - 0.65,
+      h: chipH,
+      fontFace: FONTS.body,
+      fontSize: 11,
+      bold: true,
+      color: COLORS.textDark,
+      align: "left",
+      valign: "middle",
+    });
+  });
+
+  // ----- RIGHT COLUMN — single concept-rendering slot -----
+  const slotY = 1.0;
+  const slotH = 4.7;
+  const conceptPath = findConceptImage();
+  if (conceptPath) {
+    slide.addImage({
+      path: conceptPath,
+      x: rightX, y: slotY, w: rightW, h: slotH,
+      sizing: { type: "contain", w: rightW, h: slotH },
+    });
+  } else {
+    addLabeledPlaceholder(slide, {
+      x: rightX, y: slotY, w: rightW, h: slotH,
+      label: "CONCEPT RENDERING SLOT",
+      sublabel: "drop image at same x / y / w / h",
+    });
+  }
+
+  // Caption beneath image slot — required on-slide concept-rendering label
+  slide.addText("Concept rendering — not final device.", {
+    x: rightX, y: slotY + slotH + 0.15,
+    w: rightW, h: 0.35,
+    fontFace: FONTS.body,
+    fontSize: 11,
+    italic: true,
+    color: COLORS.textMuted,
+    align: "center",
+  });
 
   addSpeakerNotes(
     slide,
@@ -555,7 +658,7 @@ function buildSlide3_Pillar1() {
 // =============================================================
 // SLIDE 4 — Unmet Need · Pillar 2 (LIGHT)
 // =============================================================
-function buildSlide4_Pillar2() {
+function buildSlide4_Pillar2(icons) {
   const slide = pptx.addSlide();
   slide.background = { color: COLORS.bgLight };
 
@@ -591,14 +694,21 @@ function buildSlide4_Pillar2() {
     fill: { color: COLORS.cardBg },
     line: { color: COLORS.cardLine, width: 1 },
   });
+  addIcon(slide, {
+    x: DIMS.marginX + 0.3,
+    y: colY + 0.25,
+    size: 0.28,
+    dataUri: icons.eyeAccent,
+  });
   slide.addText("INFORMATION", {
-    x: DIMS.marginX + 0.3, y: colY + 0.25,
-    w: colW - 0.6, h: 0.35,
+    x: DIMS.marginX + 0.65, y: colY + 0.25,
+    w: colW - 0.95, h: 0.32,
     fontFace: FONTS.body,
     fontSize: 11,
     bold: true,
     color: COLORS.accent,
     charSpacing: 4,
+    valign: "middle",
   });
   slide.addText("Video laryngoscopy gave clinicians a clearer, more reliable view of the airway than direct line-of-sight.", {
     x: DIMS.marginX + 0.3, y: colY + 0.7,
@@ -615,14 +725,21 @@ function buildSlide4_Pillar2() {
     fill: { color: COLORS.cardBg },
     line: { color: COLORS.cardLine, width: 1 },
   });
+  addIcon(slide, {
+    x: DIMS.marginX + colW + gutter + 0.3,
+    y: colY + 0.25,
+    size: 0.28,
+    dataUri: icons.handAccent,
+  });
   slide.addText("EXECUTION", {
-    x: DIMS.marginX + colW + gutter + 0.3, y: colY + 0.25,
-    w: colW - 0.6, h: 0.35,
+    x: DIMS.marginX + colW + gutter + 0.65, y: colY + 0.25,
+    w: colW - 0.95, h: 0.32,
     fontFace: FONTS.body,
     fontSize: 11,
     bold: true,
     color: COLORS.accent,
     charSpacing: 4,
+    valign: "middle",
   });
   slide.addText("Tube placement is still a manual, time-pressured task — through a curved, variable airway, often in high-acuity conditions.", {
     x: DIMS.marginX + colW + gutter + 0.3, y: colY + 0.7,
@@ -833,12 +950,28 @@ function buildSlide5_Pillar3() {
 }
 
 // ---------- Build ----------
-buildSlide1_Executive();
-buildSlide2_Team();
-buildSlide3_Pillar1();
-buildSlide4_Pillar2();
-buildSlide5_Pillar3();
+async function build() {
+  // Pre-render all icons to PNG data URIs (sharp is async; pptxgenjs slide
+  // builders are sync, so we resolve everything up front).
+  const icons = {
+    wrench: await renderIconDataUri("wrench", `#${COLORS.accent}`),
+    eye: await renderIconDataUri("eye", `#${COLORS.accent}`),
+    gitMerge: await renderIconDataUri("git-merge", `#${COLORS.accent}`),
+    eyeAccent: await renderIconDataUri("eye", `#${COLORS.accent}`),
+    handAccent: await renderIconDataUri("hand", `#${COLORS.accent}`),
+  };
 
-pptx.writeFile({ fileName: "output.pptx" }).then((fileName) => {
+  buildSlide1_Executive(icons);
+  buildSlide2_Team();
+  buildSlide3_Pillar1();
+  buildSlide4_Pillar2(icons);
+  buildSlide5_Pillar3();
+
+  const fileName = await pptx.writeFile({ fileName: "output.pptx" });
   console.log(`Wrote ${fileName}`);
+}
+
+build().catch((err) => {
+  console.error(err);
+  process.exit(1);
 });
