@@ -1,0 +1,23 @@
+{
+  "name": "topics-pitch-presentation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node slides.js",
+    "pdf": "soffice --headless --convert-to pdf --outdir . output.pptx",
+    "raster": "rm -f slide-*.jpg && pdftoppm -jpeg -r 150 output.pdf slide",
+    "qa": "npm run build && npm run pdf && npm run raster"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "lucide-static": "^1.11.0",
+    "mini-svg-data-uri": "^1.4.4",
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.34.5"
+  }
+}

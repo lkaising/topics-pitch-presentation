@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+.DS_Store
+
+# Generated QA artifacts
+output.pdf
+slide-*.jpg
+
+# Ignore final deck
+output.pptx
