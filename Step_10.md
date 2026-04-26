@@ -18,9 +18,9 @@ The deck is built programmatically via `pptxgenjs` and verified through the `.pp
 
 **Build command**: `npm run qa` (runs `build` → `pdf` → `raster` in sequence).
 
-**Design posture**: dark Slide 1 (segment opener) + light Slides 2–5. Single accent color (deep teal, `#0E7490`). Single consistent motif: section label top-right, hairline rule above footer, slide counter bottom-right. No decorative bars, no accent lines under titles, no cream/beige.
+**Design posture**: light Slides 1–5 (Slide 1 was revised from dark to light to feel clinically consistent with the rest of the CEO section). Single accent color (deep teal, `#0E7490`). Single consistent motif: section label top-right, hairline rule above footer, slide counter bottom-right. No decorative bars, no accent lines under titles, no cream/beige.
 
-**All visuals are mock placeholders.** Every image-like asset is a labeled rectangle (`HEADSHOT PLACEHOLDER — <Name>` or `CONCEPT RENDERING PLACEHOLDER`). No real, stock, or generated imagery is used.
+**Imagery and icons.** Headshot rectangles on Slide 2 and the right-side concept-rendering rectangle on Slide 1 remain labeled placeholders pending real assets. Icons (lucide-static, single-color) are used **selectively** in only two places: three small architecture chips on Slide 1 (manipulator / perception / control) and the INFORMATION / EXECUTION card headers on Slide 4. Slides 2, 3, 5 contain no icons.
 
 ---
 
@@ -28,7 +28,7 @@ The deck is built programmatically via `pptxgenjs` and verified through the `.pp
 
 | # | Section | Final Slide Title | Core Message | Time | Visual Strategy | Primary Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Executive Overview | *Securing the airway is measured in seconds, not minutes.* | High-stakes seconds-scale procedure; video laryngoscopy improved seeing but execution remains the gap; concept-stage, pre-clinical, clinician-supervised robotic system targets that gap. | ~80s | Dark slide. Hero headline + bounded sub-thesis. Three labeled concept-rendering placeholder rectangles (manipulator · perception · closed-loop control + clinician supervision). Bottom orientation line: `~15M U.S. intubations / year · OR · ICU · ED · Prehospital`. | Durbin, *Respiratory Care* 2014; *J Acute Med* 2017 (15M figure); Abstract.md (venture framing). |
+| 1 | Executive Overview | *Securing the airway is measured in seconds, not minutes.* | High-stakes seconds-scale procedure; clinician-supervised execution-layer robotic system; all four Step 8 idea units visibly stated in text. | ~80s | Light slide, two-column layout. **Left:** scale/relevance eyebrow line, hero headline, bounded venture sub-thesis, distinctive solution thesis paragraph, three architecture chips with small icons (manipulator · perception · control). **Right:** one concept-rendering slot with caption *"Concept rendering — not final device."*. | Durbin, *Respiratory Care* 2014; *J Acute Med* 2017 (15M figure); Abstract.md (venture framing). |
 | 2 | Team | *Five workstreams, five owners.* | The team is organized around the actual jobs required to build and translate this device. | ~35s | Light slide. Five equal columns, each with a `HEADSHOT PLACEHOLDER — <Name>` rectangle, name (Georgia bold), role keyword (teal), one-line workstream phrase. Single takeaway line below: *"The structure of the team mirrors the structure of the device."* | Step_8.md team architecture. |
 | 3 | Unmet Need · Pillar 1 | *First-pass success is the clinical cliff.* | First-pass success is not a convenience metric; multiple attempts compound risk. | ~55s | Light slide. Three evidence blocks horizontally, each with kicker · figure · caption · setting qualifier · citation. One-line mechanism cue underneath. | Jaber et al., *Crit Care Med* 2006; Haggerty et al., *STM* 2025; trauma study 2018 (AOR). |
 | 4 | Unmet Need · Pillar 2 | *Seeing improved. Doing still fails.* | The information layer improved; the execution layer did not. | ~50s | Light slide. Two cards: `INFORMATION` (VL clearer view) vs. `EXECUTION` (manual placement remains). Comparison strip below with **on-slide qualifier** *"Among experienced anaesthetists: VL ~95% vs. DL ~90% first-pass success."* | Carvalho et al., *Anaesthesia* 2024 (95/90 comparison). Backup: Prekker DEVICE trial NEJM 2023; Cochrane 2024. |
@@ -42,7 +42,14 @@ The full notes are attached to each slide in `output.pptx` (verified via `python
 
 ### Slide 1 — Executive Overview (~80s)
 
-**On-slide content:** headline *"Securing the airway is measured in seconds, not minutes."* · sub-thesis *"Concept-stage, pre-clinical, clinician-supervised robotic intubation."* · three concept-rendering placeholder blocks (manipulator / ML-based perception / closed-loop control · clinician-supervised) · orientation line *"~15M U.S. intubations / year · OR · ICU · ED · Prehospital"*.
+**On-slide content (left column, top-to-bottom):**
+1. *Scale eyebrow* — `~15M U.S. INTUBATIONS / YEAR · OR · ICU · ED · PREHOSPITAL` (small caps, accent teal). **Step 8 idea unit #2: scale / relevance.**
+2. *Headline* — *"Securing the airway is measured in seconds, not minutes."* (Georgia bold, 32pt). **Step 8 idea unit #1: high-stakes procedural hook.**
+3. *Bounded venture sub-thesis* — *"A concept-stage, pre-clinical, clinician-supervised robotic intubation system."* (italic, accent teal). **Step 8 idea unit #3: bounded venture definition.**
+4. *Solution thesis paragraph* — *"Designed to address the execution layer of tube placement by combining a flexible robotic manipulator, real-time perception, and closed-loop control — with the clinician in supervisory control throughout."* (regular). **Step 8 idea unit #4: distinctive solution thesis.**
+5. *Architecture chips* — three rounded chips, each with a small lucide icon and a 1–2 word label: `[wrench] Robotic manipulator` · `[eye] Real-time perception` · `[git-merge] Closed-loop control`. Reinforces idea unit #4.
+
+**On-slide content (right column):** one concept-rendering slot (~5.1" × 4.7"), with the on-slide caption *"Concept rendering — not final device."* directly beneath. The slot currently renders as a labeled placeholder rectangle (`CONCEPT RENDERING SLOT`); see §7 for the drop-in replacement procedure.
 
 **Speaker outline:**
 > Endotracheal intubation isn't a procedure that gives clinicians the luxury of time. After a critically ill patient is induced and paralyzed, the airway has to be secured in a window measured in seconds, not minutes — because the patient cannot breathe spontaneously, and oxygen reserve falls quickly. In the settings where this matters most — the ICU, the ED, prehospital care — that compressed timeline is often the working reality.
@@ -216,20 +223,37 @@ These facts are **not on slides**. They are kept in the manifest for rehearsal, 
 
 ## 7. Visual Asset Register
 
-Every image-like visual in the deck is a labeled mock placeholder. Real images are not used. Replace by editing the corresponding `addLabeledPlaceholder` / column call in `slides.js` and substituting an `addImage` call with the same x/y/w/h.
-
-| Placeholder | Slide | Intended Final Asset | Replacement Instruction | "Concept rendering" Label Required? |
+| Asset | Slide | Status | Replacement / Source Instruction | "Concept rendering" Label Required? |
 | --- | --- | --- | --- | --- |
-| `CONCEPT RENDERING PLACEHOLDER — Flexible robotic manipulator` | 1 | Concept rendering of the flexible manipulator (illustrative, not a finished prototype) | Replace dashed rectangle with a labeled illustrative rendering. Keep the *"concept rendering"* label visibly on or beside the image. | **Yes** — must remain labeled `concept rendering` on-slide |
-| `CONCEPT RENDERING PLACEHOLDER — ML-based perception (landmark detection)` | 1 | Concept-level diagram of the perception pipeline (illustrative) | Replace with a labeled illustrative diagram. Do not present as product output. | **Yes** |
-| `CONCEPT RENDERING PLACEHOLDER — Closed-loop control · clinician-supervised` | 1 | Concept-level diagram of the control architecture with clinician supervision | Replace with a labeled illustrative diagram. Preserve the clinician-supervised framing in the caption. | **Yes** |
-| `HEADSHOT PLACEHOLDER — Logan` | 2 | Headshot of Logan Kaising | Drop in real headshot image at same x/y/w/h. Remove placeholder rectangle. | No |
-| `HEADSHOT PLACEHOLDER — Jiayi` | 2 | Headshot of Jiayi Cao | Same as above | No |
-| `HEADSHOT PLACEHOLDER — Tyler` | 2 | Headshot of Tyler Mackey | Same as above | No |
-| `HEADSHOT PLACEHOLDER — Koosha` | 2 | Headshot of Koosha Kamiri | Same as above | No |
-| `HEADSHOT PLACEHOLDER — Ali` | 2 | Headshot of Ali Fardoost | Same as above | No |
+| `CONCEPT RENDERING SLOT` (single right-side image slot) | 1 | **Labeled placeholder pending image.** The user-provided AI concept image was not accessible to the build environment when this revision was generated — see §7a below for drop-in instructions. | Drop a `.png` / `.jpg` / `.webp` at any of the project-relative paths in `CONCEPT_IMAGE_CANDIDATES` (top of `slides.js`, e.g. `assets/concept-rendering.png`). The build auto-detects the file and embeds it at the same x/y/w/h with `sizing.type = "contain"` (no distortion). The on-slide caption *"Concept rendering — not final device."* renders in both the placeholder and the real-image state. | **Yes** — caption is hard-coded on-slide |
+| Architecture chip icons (`wrench` · `eye` · `git-merge`, all teal `#0E7490`) | 1 | **Live.** Rendered from `lucide-static` SVGs via `sharp` → PNG data URI, embedded as small (~0.28") inline images. | n/a — already final | n/a |
+| INFORMATION / EXECUTION card-header icons (`eye` · `hand`, both teal `#0E7490`) | 4 | **Live.** Rendered the same way as Slide 1 chip icons. | n/a — already final | n/a |
+| `HEADSHOT PLACEHOLDER — Logan` | 2 | Labeled placeholder | Drop in real headshot image at same x/y/w/h. Remove placeholder rectangle. | No |
+| `HEADSHOT PLACEHOLDER — Jiayi` | 2 | Labeled placeholder | Same as above | No |
+| `HEADSHOT PLACEHOLDER — Tyler` | 2 | Labeled placeholder | Same as above | No |
+| `HEADSHOT PLACEHOLDER — Koosha` | 2 | Labeled placeholder | Same as above | No |
+| `HEADSHOT PLACEHOLDER — Ali` | 2 | Labeled placeholder | Same as above | No |
 
-No image-like placeholders appear on Slides 3, 4, or 5 — those slides are typographic + evidence blocks only.
+No image-like placeholders appear on Slides 3 or 5 — those slides are typographic + evidence blocks only.
+
+### 7a. Drop-in procedure for the user-provided AI concept image (Slide 1)
+
+`slides.js` at the top of the Slide 1 builder defines:
+
+```js
+const CONCEPT_IMAGE_CANDIDATES = [
+  "assets/concept-rendering.png",
+  "assets/concept-rendering.jpg",
+  "assets/concept-rendering.jpeg",
+  "assets/concept-rendering.webp",
+  "concept-rendering.png",
+  "concept-rendering.jpg",
+];
+```
+
+Save the AI-generated concept image at any of those paths (relative to the project root). On the next `npm run build`, the helper `findConceptImage()` resolves the path and `slide.addImage({ path, x, y, w, h, sizing: { type: "contain", ... } })` embeds it inside the right-side slot. The on-slide caption *"Concept rendering — not final device."* below the slot is unchanged in either state — this satisfies the Step 9 carry-forward constraint that any concept image be labeled on-slide as a concept rendering.
+
+The slot is dimensioned `~5.13" × 4.7"` (right column, x ≈ 7.6, y ≈ 1.0). `sizing: { type: "contain" }` preserves the image's aspect ratio inside that box.
 
 ---
 
@@ -259,6 +283,9 @@ No image-like placeholders appear on Slides 3, 4, or 5 — those slides are typo
 | 1 (initial build) | Slide 2 — `Regulatory / Execution` role text wrapped to 2 lines (charSpacing 3 too wide for the column), inconsistent rhythm vs. other roles. | Reduced `charSpacing` from 3 → 1 on the role-keyword text in `addTeamColumn`. All five roles now fit on a single line. |
 | 1 (initial build) | Slide 3 — `up to ~28%` figure (column 1) wrapped to 2 lines and overlapped the caption. | Restructured `addEvidenceBlock` to support an optional small italic *kicker* line above the figure. Column 1 figure is now `~28%` with kicker `up to`; column 2 is `~35%` with kicker `approaches`; column 3 is `AOR ≈ 15.7` with kicker `≥ 3 attempts` (which also satisfies the on-slide qualifier requirement for AOR). Added vertical breathing room beneath the figure to absorb caption wrap. |
 | 2 (after fixes) | All five slides clean. Section labels, hairlines, slide counters consistent. Concept-rendering and headshot placeholders all clearly labeled. Slide 4 carries the *"experienced anaesthetists"* qualifier on-slide. No text overflow, no clipped titles, no duplication of speaker script on slides. | None — proceeded to manifest. |
+| 3 (Slide 1 substantive revision) | Slide 1 was redesigned per user feedback: dark → light tone, three placeholder rectangles → one right-side concept-rendering slot, idea units made fully visible in text. New left-column hierarchy added (eyebrow / headline / sub-thesis / solution paragraph / architecture chips). Lucide icons introduced selectively on Slide 1 chips (wrench / eye / git-merge) and Slide 4 card headers (eye / hand). | Built `addIcon` helper that pre-renders lucide-static SVGs via `sharp` to PNG data URIs at build start, then embeds them inline. New `findConceptImage()` resolver auto-loads a real image from the `assets/` directory when present. |
+| 3 (revision QA) | First post-revision render: scale eyebrow line wrapped (`PREHOSPITAL` fell to a 2nd row) because `charSpacing: 4` was too wide for the left column. | Reduced `charSpacing` from 4 → 2 and tightened separator whitespace; eyebrow now fits on one line. |
+| 4 (after revision fixes) | All five slides clean. Slide 1: light tone matches Slides 2–5; all four Step 8 idea units visibly stated as text; right-side concept image slot is single, well-sized, and labeled *"Concept rendering — not final device."*; three architecture chips render with small consistent icons. Slides 2, 3, 5 unchanged from prior baseline. Slide 4 INFORMATION / EXECUTION icons render at expected size and color, do not crowd card text. No text overflow, no clipped titles. | None — proceeded to manifest update. |
 
 **Unresolved issues**
 - None for the CEO segment.
@@ -268,14 +295,22 @@ No image-like placeholders appear on Slides 3, 4, or 5 — those slides are typo
 
 ## 9. Final Readiness Assessment
 
-**Status: READY for review and rehearsal.** The CEO segment can be rehearsed, reviewed, and presented as-is. All claims trace to the dossier; all required qualifiers appear on-slide; speaker notes are attached and matched correctly; the deck builds clean through `npm run qa`.
+**Status: READY for review and rehearsal (post-revision).** The CEO segment can be rehearsed, reviewed, and presented as-is. All claims trace to the dossier; all required qualifiers appear on-slide; all four Step 8 idea units are visibly present as text on Slide 1; the right-side concept-rendering slot is clearly labeled; speaker notes are attached and matched correctly; the deck builds clean through `npm run qa`.
+
+**Revision summary (2026-04-26):**
+
+- **Slide 1 redesigned:** dark → light; three placeholder rectangles → one labeled concept-rendering slot on the right; left-column text hierarchy now visibly states all four Step 8 idea units (hook · scale · bounded venture · solution thesis).
+- **Concept image not yet embedded.** The user-provided AI-generated device image was not accessible to the build environment when this revision was generated. The right-side slot is sized, positioned, and labeled to receive it as a drop-in replacement (see §7a).
+- **All four Step 8 idea units verified visible** as text on Slide 1 (not merely implied by the image, not buried in speaker notes). Confirmed by inspecting `slide-1.jpg`.
+- **Icons added selectively.** Three small lucide icons on Slide 1 architecture chips (`wrench`, `eye`, `git-merge`) and two on Slide 4 card headers (`eye`, `hand`). All teal, ~0.28", restrained. Slides 2, 3, 5 contain no icons.
+- **Slides 2–5 preserved.** Slide 4 received only the two card-header icons; copy, layout, qualifiers, sources, and speaker notes are unchanged. Slides 2, 3, 5 are untouched.
 
 **Remaining gaps (separately listed, none blocking rehearsal):**
 
-1. **Headshot placeholders are mock rectangles.** Five labeled placeholders on Slide 2 must be replaced with real headshots before any external presentation. Same dimensions, same positions — drop-in replacement.
-2. **Concept-rendering placeholders are mock rectangles.** Three labeled rectangles on Slide 1 represent the manipulator / perception / control concept. If finalized concept renderings are produced, they must keep an on-slide *"concept rendering"* label so no visual is mistaken for a finished prototype.
+1. **Slide 1 concept image is a labeled placeholder.** The slot will auto-resolve to the AI render once it is dropped at `assets/concept-rendering.png` (or any of the alternate paths listed in §7a). The on-slide caption *"Concept rendering — not final device."* prevents the rendering from implying prototype maturity in either state.
+2. **Headshot placeholders are mock rectangles.** Five labeled placeholders on Slide 2 must be replaced with real headshots before any external presentation. Same dimensions, same positions — drop-in replacement.
 3. **Time-pressure framing (45–90s induction / ~30s per attempt) is deferred.** Step 2 explicitly leaves this open. Currently held in §6 Backup Facts only — not on slides, not in spoken script.
-4. **Slide 1 split is deferred unless overcrowded.** Visual QA shows Slide 1 is currently uncrowded at 5-slide structure. If a future revision adds visuals (e.g., real renderings) and the slide overflows, split into 1a (Hook + Problem Frame) and 1b (Venture Orientation), keeping the combined ~80s budget.
+4. **Slide 1 split is deferred unless overcrowded.** Post-revision visual QA shows Slide 1 is uncrowded with all four idea units visible in text and a single image slot on the right. If a future revision adds further visuals and the slide overflows, split into 1a (Hook + Problem Frame) and 1b (Venture Orientation), keeping the combined ~80s budget.
 5. **Downstream sections (CTO, Product/R&D, Business, Regulatory) are not in this package** by scope.
 
-The package is internally consistent, evidence-rigorous, and built to the design discipline laid out in CLAUDE.md and Steps 7–9.
+The package is internally consistent, evidence-rigorous, tonally coherent, and built to the design discipline laid out in CLAUDE.md and Steps 7–9.
